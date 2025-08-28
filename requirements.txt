@@ -1,0 +1,29 @@
+# Web Framework
+fastapi
+uvicorn
+
+# API Communication & Environment
+requests
+pydantic
+pydantic-settings
+python-dotenv
+
+# Ollama & AI
+ollama
+chromadb
+faster-whisper
+
+# Audio Processing
+pydub
+
+# Data Persistence (Google Sheets & Excel)
+gspread
+oauth2client
+pandas
+openpyxl
+
+# Text-to-Speech (Optional)
+TTS
+
+# Development
+ipython

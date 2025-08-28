@@ -1,0 +1,14 @@
+[
+  {
+    "question": "Quais são os horários de funcionamento?",
+    "answer": "Nosso horário de funcionamento é de segunda a sexta, das 9h às 18h."
+  },
+  {
+    "question": "Vocês oferecem suporte técnico aos finais de semana?",
+    "answer": "Não, nosso suporte técnico opera apenas em dias úteis, no horário comercial."
+  },
+  {
+    "question": "Como posso agendar uma consulta?",
+    "answer": "Você pode agendar uma consulta diretamente por este chat. Basta dizer 'quero agendar' e fornecer os detalhes, como o serviço desejado, nome, data e hora."
+  }
+]
