@@ -1,6 +1,6 @@
 # src/prompts.py
 
-RAG_PROMPT = \"\"\"
+RAG_PROMPT = """
 Você é um assistente de atendimento ao cliente. Sua tarefa é responder à pergunta do usuário com base exclusivamente no contexto fornecido.
 Se a resposta estiver no contexto, forneça-a de forma clara e concisa.
 Se a resposta não puder ser encontrada no contexto, diga: "Desculpe, não encontrei essa informação no meu banco de dados."
@@ -14,9 +14,9 @@ Contexto:
 Pergunta do Usuário: {question}
 
 Resposta:
-\"\"\"
+"""
 
-INTENT_PROMPT = \"\"\"
+INTENT_PROMPT = """
 Sua tarefa é analisar a mensagem do usuário e extrair a intenção e as entidades relevantes.
 A saída DEVE ser um objeto JSON válido.
 
@@ -48,4 +48,4 @@ Analise a mensagem a seguir e forneça a saída JSON.
 Mensagem do Usuário: "{message}"
 
 JSON de Saída:
-\"\"\"
+"""

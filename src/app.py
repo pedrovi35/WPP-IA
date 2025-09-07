@@ -6,10 +6,12 @@ from pydantic_settings import BaseSettings
 from pydantic import Field
 import uvicorn
 import chromadb
+from contextlib import asynccontextmanager
 
 # --- Módulos do Projeto ---
 # Garante que os módulos locais sejam encontrados
 from src import whatsapp, speech, ollama_client, sheets, prompts
+from src.whatsapp_web import WhatsAppWebConnector
 
 # --- Configuração de Logging ---
 logging.basicConfig(
@@ -51,8 +53,26 @@ except Exception as e:
     exit(1)
 
 
+# --- Gerenciamento do Ciclo de Vida da Aplicação (Lifespan) ---
+whatsapp_web_connector = None
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Gerencia a inicialização e o encerramento de recursos."""
+    global whatsapp_web_connector
+    logger.info("Iniciando o ciclo de vida da aplicação...")
+    # Inicializa o conector do WhatsApp Web
+    whatsapp_web_connector = WhatsAppWebConnector()
+
+    yield # A aplicação está em execução
+
+    logger.info("Encerrando o ciclo de vida da aplicação...")
+    # Encerra a conexão do Selenium de forma limpa
+    if whatsapp_web_connector:
+        whatsapp_web_connector.close()
+
 # --- Inicialização da Aplicação e Clientes ---
-app = FastAPI()
+app = FastAPI(lifespan=lifespan)
 
 # Inicializa o cliente ChromaDB para busca RAG
 try:
@@ -190,7 +210,29 @@ def handle_outro(from_number: str):
 
 @app.get("/")
 def health_check():
+    # A importação de datetime é movida para cá para evitar conflito de nome se não for usada em outro lugar globalmente.
+    from datetime import datetime
     return {"status": "ok", "timestamp": datetime.utcnow().isoformat()}
+
+@app.post("/login/whatsapp-web")
+async def login_whatsapp_web(background_tasks: BackgroundTasks):
+    """
+    Inicia o processo de login no WhatsApp Web via Selenium.
+    """
+    global whatsapp_web_connector
+    if not whatsapp_web_connector:
+        raise HTTPException(status_code=500, detail="Conector do WhatsApp Web não inicializado.")
+
+    if whatsapp_web_connector.is_logged_in():
+        return {"status": "success", "message": "Sessão do WhatsApp Web já está ativa."}
+
+    # Executa o login em background para não bloquear a resposta
+    background_tasks.add_task(whatsapp_web_connector.login)
+
+    return {
+        "status": "pending",
+        "message": "Processo de login iniciado. Um QR code será gerado em 'qr.png'. Por favor, escaneie-o."
+    }
 
 @app.get("/webhook")
 def verify_webhook(request: Request):

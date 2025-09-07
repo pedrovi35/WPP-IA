@@ -23,7 +23,10 @@ pandas
 openpyxl
 
 # Text-to-Speech (Optional)
-TTS
+
+# Browser Automation for WhatsApp Web
+selenium
+webdriver-manager
 
 # Development
 ipython
